@@ -45,14 +45,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - name: Restore task cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: .async/cache
-          key: async-pipeline-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            async-pipeline-${{ runner.os }}-
-
       - name: Setup Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
@@ -71,65 +63,122 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Write task cache manifest
+        run: pnpm async-pipeline cache manifest --job publish --output .async/actions/cache/publish-cache-manifest.json --trust read-only
+
+      - name: Restore Async task cache
+        id: async-cache-restore
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: restore
+          manifest: .async/actions/cache/publish-cache-manifest.json
+          trust: read-only
+
       - name: Run pipeline task verify
-        uses: async/actions/run@v0
+        uses: async/actions/run@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           command: "pnpm async-pipeline github check && pnpm async-pipeline run-task verify"
           check-generated: false
           artifact-name: async-pipeline-${{ github.job }}-verify-runs
         env:
           CI: true
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Plan release package
+        uses: async/actions/doctor@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: plan
+          package-path: "."
+          evidence-dir: .async/release
+          release-command: "pnpm dlx github:async/release#v0.1.5"
+        env:
+          CI: true
+
+      - name: Inspect release package
+        uses: async/actions/doctor@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: inspect
+          package-path: "."
+          evidence-dir: .async/release
+          release-command: "pnpm dlx github:async/release#v0.1.5"
+        env:
+          CI: true
+
+      - name: Check release changelog
+        uses: async/actions/doctor@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: changelog
+          package-path: "."
+          evidence-dir: .async/release
+          release-command: "pnpm dlx github:async/release#v0.1.5"
+        env:
+          CI: true
+
+      - name: Render release notes
+        uses: async/actions/doctor@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: notes
+          package-path: "."
+          evidence-dir: .async/release
+          release-command: "pnpm dlx github:async/release#v0.1.5"
+        env:
+          CI: true
 
       - name: Create or update GitHub Release
-        uses: async/actions/publish@v0
+        uses: async/actions/publish@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           package-path: "."
           mode: github-release
           registry: "https://registry.npmjs.org"
           dist-tag: "latest"
+          notes-file: .async/release/release-notes.md
         env:
           CI: true
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish GitHub Packages mirror
-        uses: async/actions/publish@v0
+        uses: async/actions/publish@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           package-path: "."
           mode: github-packages
           registry: "https://npm.pkg.github.com"
           dist-tag: "latest"
+          token-env-name: GITHUB_TOKEN
         env:
           CI: true
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish npm package
-        uses: async/actions/publish@v0
+        uses: async/actions/publish@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           package-path: "."
           mode: npm
           registry: "https://registry.npmjs.org"
           dist-tag: "latest"
+          token-env-name: NODE_AUTH_TOKEN
           provenance: true
         env:
           CI: true
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Run release doctor
-        uses: async/actions/publish@v0
+        uses: async/actions/doctor@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
-          package-path: "."
           mode: doctor
-          registry: "https://registry.npmjs.org"
-          dist-tag: "latest"
+          package-path: "."
+          evidence-dir: .async/release
+          release-command: "pnpm dlx github:async/release#v0.1.5"
+          network: live
         env:
           CI: true
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Save Async task cache
+        if: ${{ success() && github.event_name != 'pull_request' && steps.async-cache-restore.outputs.cache-hit != 'true' }}
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: save
+          manifest: .async/actions/cache/publish-cache-manifest.json
+          trust: read-write
 
   releaseDoctor:
     name: releaseDoctor
@@ -142,14 +191,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - name: Restore task cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: .async/cache
-          key: async-pipeline-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            async-pipeline-${{ runner.os }}-
-
       - name: Setup Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
@@ -165,16 +206,36 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run release doctor
-        uses: async/actions/publish@v0
+      - name: Write task cache manifest
+        run: pnpm async-pipeline cache manifest --job releaseDoctor --output .async/actions/cache/releaseDoctor-cache-manifest.json --trust read-only
+
+      - name: Restore Async task cache
+        id: async-cache-restore
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
-          package-path: "."
+          mode: restore
+          manifest: .async/actions/cache/releaseDoctor-cache-manifest.json
+          trust: read-only
+
+      - name: Run release doctor
+        uses: async/actions/doctor@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
           mode: doctor
-          registry: "https://registry.npmjs.org"
-          dist-tag: "latest"
+          package-path: "."
+          evidence-dir: .async/release
+          release-command: "pnpm dlx github:async/release#v0.1.5"
+          network: live
         env:
           CI: true
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Save Async task cache
+        if: ${{ success() && github.event_name != 'pull_request' && steps.async-cache-restore.outputs.cache-hit != 'true' }}
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: save
+          manifest: .async/actions/cache/releaseDoctor-cache-manifest.json
+          trust: read-write
 
   snapshot:
     name: snapshot
@@ -187,14 +248,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - name: Restore task cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: .async/cache
-          key: async-pipeline-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            async-pipeline-${{ runner.os }}-
-
       - name: Setup Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
@@ -210,27 +263,62 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Write task cache manifest
+        run: pnpm async-pipeline cache manifest --job snapshot --output .async/actions/cache/snapshot-cache-manifest.json --trust read-only
+
+      - name: Restore Async task cache
+        id: async-cache-restore
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: restore
+          manifest: .async/actions/cache/snapshot-cache-manifest.json
+          trust: read-only
+
       - name: Run pipeline task verify
-        uses: async/actions/run@v0
+        uses: async/actions/run@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           command: "pnpm async-pipeline github check && pnpm async-pipeline run-task verify"
           check-generated: false
           artifact-name: async-pipeline-${{ github.job }}-verify-runs
         env:
           CI: true
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Plan main package preview
+        run: pnpm dlx github:async/release#v0.1.5 preview plan --package . --mode main --namespace "${{ github.repository_owner }}" --source-repository "${{ github.repository }}" --source-sha "${{ github.sha }}" --evidence-dir .async/release --json
+
+      - name: Stage main package preview
+        run: pnpm dlx github:async/release#v0.1.5 preview stage --package . --mode main --namespace "${{ github.repository_owner }}" --source-repository "${{ github.repository }}" --source-sha "${{ github.sha }}" --evidence-dir .async/release --json --registry https://npm.pkg.github.com
+
+      - name: Inspect main package preview
+        run: pnpm dlx github:async/release#v0.1.5 preview inspect --package . --mode main --namespace "${{ github.repository_owner }}" --source-repository "${{ github.repository }}" --source-sha "${{ github.sha }}" --evidence-dir .async/release --json
 
       - name: Publish main package preview
-        uses: async/actions/preview@v0
+        id: async-main-package-preview
+        uses: async/actions/preview@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           package-path: "."
           target-registry: "https://npm.pkg.github.com"
           mode: main
           comment: false
           token-env-name: "GITHUB_TOKEN"
+          release-package: "github:async/release#v0.1.5"
         env:
           CI: true
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify main package preview
+        if: steps.async-main-package-preview.outputs.package-spec != ''
+        run: pnpm dlx github:async/release#v0.1.5 preview doctor --package . --mode main --namespace "${{ github.repository_owner }}" --source-repository "${{ github.repository }}" --source-sha "${{ github.sha }}" --evidence-dir .async/release --json --registry https://npm.pkg.github.com --network live
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Save Async task cache
+        if: ${{ success() && github.event_name != 'pull_request' && steps.async-cache-restore.outputs.cache-hit != 'true' }}
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: save
+          manifest: .async/actions/cache/snapshot-cache-manifest.json
+          trust: read-write
 
   verify:
     name: verify
@@ -240,14 +328,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - name: Restore task cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: .async/cache
-          key: async-pipeline-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            async-pipeline-${{ runner.os }}-
-
       - name: Setup Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
@@ -263,14 +343,33 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Write task cache manifest
+        run: pnpm async-pipeline cache manifest --job verify --output .async/actions/cache/verify-cache-manifest.json --trust read-only
+
+      - name: Restore Async task cache
+        id: async-cache-restore
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: restore
+          manifest: .async/actions/cache/verify-cache-manifest.json
+          trust: read-only
+
       - name: Run pipeline job
-        uses: async/actions/run@v0
+        uses: async/actions/run@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           command: "pnpm async-pipeline github check && pnpm async-pipeline run verify"
           check-generated: false
           artifact-name: async-pipeline-${{ github.job }}-runs
         env:
           CI: true
+
+      - name: Save Async task cache
+        if: ${{ success() && github.event_name != 'pull_request' && steps.async-cache-restore.outputs.cache-hit != 'true' }}
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: save
+          manifest: .async/actions/cache/verify-cache-manifest.json
+          trust: read-write
 
   pages:
     name: pages
@@ -280,14 +379,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - name: Restore task cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: .async/cache
-          key: async-pipeline-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            async-pipeline-${{ runner.os }}-
-
       - name: Setup Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
@@ -303,8 +394,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Write task cache manifest
+        run: pnpm async-pipeline cache manifest --task docs.site --output .async/actions/cache/docs.site-cache-manifest.json --trust read-only
+
+      - name: Restore Async task cache
+        id: async-cache-restore
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: restore
+          manifest: .async/actions/cache/docs.site-cache-manifest.json
+          trust: read-only
+
       - name: Run Pages target
-        uses: async/actions/run@v0
+        uses: async/actions/run@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           command: "pnpm async-pipeline github check && pnpm async-pipeline run-task docs.site"
           check-generated: false
@@ -312,8 +414,16 @@ jobs:
         env:
           CI: true
 
+      - name: Save Async task cache
+        if: ${{ success() && github.event_name != 'pull_request' && steps.async-cache-restore.outputs.cache-hit != 'true' }}
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: save
+          manifest: .async/actions/cache/docs.site-cache-manifest.json
+          trust: read-write
+
       - name: Upload Pages artifact
-        uses: async/actions/pages@v0
+        uses: async/actions/pages@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           mode: static
           path: ".async/pages"
@@ -332,7 +442,7 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: async/actions/pages@v0
+        uses: async/actions/pages@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           upload: false
           deploy: true
@@ -352,14 +462,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Restore task cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: .async/cache
-          key: async-pipeline-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            async-pipeline-${{ runner.os }}-
-
       - name: Setup Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
@@ -375,8 +477,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Write task cache manifest
+        run: pnpm async-pipeline cache manifest --task build --output .async/actions/cache/package-preview-cache-manifest.json --trust read-only
+
+      - name: Restore Async task cache
+        id: async-cache-restore
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: restore
+          manifest: .async/actions/cache/package-preview-cache-manifest.json
+          trust: read-only
+
       - name: Run package preview target
-        uses: async/actions/run@v0
+        uses: async/actions/run@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           command: "pnpm async-pipeline github check && pnpm async-pipeline run-task build"
           check-generated: false
@@ -384,14 +497,50 @@ jobs:
         env:
           CI: true
 
+      - name: Save Async task cache
+        if: ${{ success() && github.event_name != 'pull_request' && steps.async-cache-restore.outputs.cache-hit != 'true' }}
+        uses: async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: save
+          manifest: .async/actions/cache/package-preview-cache-manifest.json
+          trust: read-write
+
+      - name: Plan PR package preview
+        run: pnpm dlx github:async/release#v0.1.5 preview plan --package . --mode pr --namespace "${{ github.repository_owner }}" --source-repository "${{ github.repository }}" --source-sha "${{ github.sha }}" --evidence-dir .async/release --json --pr-number "${{ github.event.pull_request.number }}" --head-sha "${{ github.event.pull_request.head.sha }}"
+
+      - name: Stage PR package preview
+        run: pnpm dlx github:async/release#v0.1.5 preview stage --package . --mode pr --namespace "${{ github.repository_owner }}" --source-repository "${{ github.repository }}" --source-sha "${{ github.sha }}" --evidence-dir .async/release --json --registry https://npm.pkg.github.com --pr-number "${{ github.event.pull_request.number }}" --head-sha "${{ github.event.pull_request.head.sha }}"
+
+      - name: Inspect PR package preview
+        run: pnpm dlx github:async/release#v0.1.5 preview inspect --package . --mode pr --namespace "${{ github.repository_owner }}" --source-repository "${{ github.repository }}" --source-sha "${{ github.sha }}" --evidence-dir .async/release --json --pr-number "${{ github.event.pull_request.number }}" --head-sha "${{ github.event.pull_request.head.sha }}"
+
       - name: Publish package preview
-        uses: async/actions/preview@v0
+        id: async-package-preview
+        uses: async/actions/preview@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
         with:
           package-path: "."
           target-registry: "https://npm.pkg.github.com"
           mode: pr
           comment: true
           token-env-name: "GITHUB_TOKEN"
+          release-package: "github:async/release#v0.1.5"
         env:
           CI: true
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify PR package preview
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.async-package-preview.outputs.package-spec != ''
+        run: pnpm dlx github:async/release#v0.1.5 preview doctor --package . --mode pr --namespace "${{ github.repository_owner }}" --source-repository "${{ github.repository }}" --source-sha "${{ github.sha }}" --evidence-dir .async/release --json --registry https://npm.pkg.github.com --network live --pr-number "${{ github.event.pull_request.number }}" --head-sha "${{ github.event.pull_request.head.sha }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Comment package preview
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.async-package-preview.outputs.comment-body != ''
+        uses: async/actions/comment@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23
+        with:
+          mode: pr-comment
+          repository: ${{ github.repository }}
+          number: ${{ github.event.pull_request.number }}
+          marker: ${{ steps.async-package-preview.outputs.comment-marker }}
+          body: ${{ steps.async-package-preview.outputs.comment-body }}
+          token: ${{ secrets.GITHUB_TOKEN }}

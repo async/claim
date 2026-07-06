@@ -1,0 +1,422 @@
+{
+  "version": 22,
+  "generator": "@async/pipeline",
+  "config": "pipeline.ts",
+  "workflow": ".github/workflows/async-pipeline.yml",
+  "hash": "sha256:059e8a3dfa10388bf85c9f23baedbe9ca17b02a1d1a9dbcd157100bedf6ab264",
+  "generatedAt": "2026-07-06T08:20:59.816Z",
+  "actions": [
+    {
+      "id": "actions.checkout",
+      "uses": "actions/checkout",
+      "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+      "label": "v6.0.2",
+      "ref": "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2"
+    },
+    {
+      "id": "actions.setup-node",
+      "uses": "actions/setup-node",
+      "sha": "48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e",
+      "label": "v6",
+      "ref": "actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6"
+    },
+    {
+      "id": "async.actions.agent-evidence",
+      "uses": "async/actions/agent-evidence",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/agent-evidence@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.attest",
+      "uses": "async/actions/attest",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/attest@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.cache",
+      "uses": "async/actions/cache",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/cache@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.comment",
+      "uses": "async/actions/comment",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/comment@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.contract",
+      "uses": "async/actions/contract",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/contract@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.dependabot-merge",
+      "uses": "async/actions/dependabot-merge",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/dependabot-merge@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.dependency-bump",
+      "uses": "async/actions/dependency-bump",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/dependency-bump@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.doctor",
+      "uses": "async/actions/doctor",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/doctor@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.evidence",
+      "uses": "async/actions/evidence",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/evidence@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.hygiene",
+      "uses": "async/actions/hygiene",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/hygiene@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.pages",
+      "uses": "async/actions/pages",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/pages@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.preview",
+      "uses": "async/actions/preview",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/preview@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.publish",
+      "uses": "async/actions/publish",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/publish@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.run",
+      "uses": "async/actions/run",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/run@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.setup",
+      "uses": "async/actions/setup",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/setup@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.source-impact",
+      "uses": "async/actions/source-impact",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/source-impact@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "async.actions.update-train",
+      "uses": "async/actions/update-train",
+      "sha": "ae78d0fe7cc4bb00907c275bc7bab4317a02fe17",
+      "label": "v0.1.23",
+      "ref": "async/actions/update-train@ae78d0fe7cc4bb00907c275bc7bab4317a02fe17 # v0.1.23"
+    },
+    {
+      "id": "deno.setup",
+      "uses": "denoland/setup-deno",
+      "sha": "667a34cdef165d8d2b2e98dde39547c9daac7282",
+      "label": "v2.0.4",
+      "ref": "denoland/setup-deno@667a34cdef165d8d2b2e98dde39547c9daac7282 # v2.0.4"
+    },
+    {
+      "id": "dependabot.fetch-metadata",
+      "uses": "dependabot/fetch-metadata",
+      "sha": "25dd0e34f4fe68f24cc83900b1fe3fe149efef98",
+      "label": "v3.1.0",
+      "ref": "dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0"
+    },
+    {
+      "id": "pnpm.setup",
+      "uses": "pnpm/setup",
+      "sha": "cf03a9b516e09bc5a90f041fc26fc930c9dc631b",
+      "label": "v1.0.0",
+      "ref": "pnpm/setup@cf03a9b516e09bc5a90f041fc26fc930c9dc631b # v1.0.0"
+    }
+  ],
+  "triggers": {
+    "pull_request": {
+      "types": [
+        "opened",
+        "ready_for_review",
+        "reopened",
+        "synchronize"
+      ]
+    },
+    "push": {
+      "branches": [
+        "main"
+      ]
+    },
+    "release": {},
+    "workflow_dispatch": {}
+  },
+  "jobs": [
+    {
+      "id": "publish",
+      "target": [
+        "publish.stable"
+      ],
+      "trigger": [
+        "manual",
+        "release"
+      ],
+      "env": {
+        "NODE_AUTH_TOKEN": {
+          "kind": "async-pipeline.env.secret",
+          "name": "NPM_TOKEN"
+        },
+        "GITHUB_TOKEN": {
+          "kind": "async-pipeline.env.secret",
+          "name": "GITHUB_TOKEN"
+        }
+      },
+      "environment": {
+        "name": "npm-publish",
+        "url": "https://www.npmjs.com/package/@async/claims"
+      },
+      "requires": {
+        "provenance": true
+      },
+      "github": {
+        "permissions": {
+          "contents": "write",
+          "idToken": "write",
+          "packages": "write"
+        }
+      },
+      "if": "(github.event_name == 'workflow_dispatch' && github.event.inputs.job == 'publish') || (github.event_name == 'release')"
+    },
+    {
+      "id": "releaseDoctor",
+      "target": [
+        "release.doctor"
+      ],
+      "trigger": [
+        "manual",
+        "release"
+      ],
+      "env": {
+        "GITHUB_TOKEN": {
+          "kind": "async-pipeline.env.secret",
+          "name": "GITHUB_TOKEN"
+        }
+      },
+      "github": {
+        "permissions": {
+          "contents": "read",
+          "packages": "read"
+        }
+      },
+      "if": "(github.event_name == 'workflow_dispatch' && github.event.inputs.job == 'releaseDoctor') || (github.event_name == 'release')"
+    },
+    {
+      "id": "snapshot",
+      "target": [
+        "publish.snapshot"
+      ],
+      "trigger": [
+        "main"
+      ],
+      "env": {
+        "GITHUB_TOKEN": {
+          "kind": "async-pipeline.env.secret",
+          "name": "GITHUB_TOKEN"
+        }
+      },
+      "github": {
+        "permissions": {
+          "contents": "read",
+          "packages": "write"
+        }
+      },
+      "if": "github.event_name == 'push' && (github.ref == 'refs/heads/main')"
+    },
+    {
+      "id": "verify",
+      "target": [
+        "verify"
+      ],
+      "trigger": [
+        "manual",
+        "pr",
+        "main"
+      ],
+      "env": {},
+      "if": "(github.event_name == 'workflow_dispatch' && github.event.inputs.job == 'verify') || (github.event_name == 'pull_request') || (github.event_name == 'push' && (github.ref == 'refs/heads/main'))"
+    }
+  ],
+  "packageManager": "pnpm",
+  "packageManagerVersion": "10.20.0",
+  "command": "pnpm async-pipeline",
+  "setup": "node",
+  "nodeVersion": "24",
+  "runtime": [
+    "node@24"
+  ],
+  "taskCache": true,
+  "dependencyCache": true,
+  "dependencyCachePath": "pnpm-lock.yaml",
+  "dependabotAutoMerge": {
+    "enabled": false,
+    "ecosystems": [
+      "github-actions",
+      "npm",
+      "deno"
+    ]
+  },
+  "packagePreviews": {
+    "enabled": true,
+    "registry": "https://npm.pkg.github.com",
+    "tokenEnv": "GITHUB_TOKEN",
+    "comment": true,
+    "package": ".",
+    "target": "build"
+  },
+  "evidence": {
+    "enabled": false,
+    "job": "evidence",
+    "paths": [
+      ".async/runs"
+    ],
+    "receiptPaths": [
+      ".async/actions/receipts/**/*.json"
+    ],
+    "artifactNamePrefix": "async-evidence",
+    "retentionDays": 14,
+    "ifNoFilesFound": "warn",
+    "includeSummary": true
+  },
+  "sourceImpact": {
+    "enabled": false,
+    "jobs": [],
+    "generatedJobs": []
+  },
+  "attest": {
+    "enabled": false,
+    "artifacts": [],
+    "subjectManifest": ".async/attest/subjects.json",
+    "sbomPath": ".async/attest/sbom.json",
+    "evidencePath": ".async/actions/receipts/attest.json",
+    "requireNpmProvenance": false,
+    "tarballScan": false,
+    "githubAttestation": false
+  },
+  "contract": {
+    "enabled": false,
+    "mode": "off",
+    "job": "contract",
+    "api": true,
+    "claims": true,
+    "schema": {
+      "enabled": false,
+      "sources": [],
+      "output": ".async/contract/schema.json"
+    },
+    "packagePath": ".",
+    "evidenceDir": ".async/contract",
+    "annotations": true
+  },
+  "hygiene": {
+    "enabled": false,
+    "mode": "off",
+    "job": "hygiene",
+    "profiles": [
+      "package",
+      "github",
+      "docs"
+    ],
+    "releaseGate": false,
+    "packagePath": ".",
+    "evidenceDir": ".async/hygiene",
+    "annotations": true
+  },
+  "updateTrain": {
+    "enabled": false,
+    "job": "update-train",
+    "packagePath": ".",
+    "repositories": [],
+    "event": "async-dep-bump",
+    "tokenEnv": "ASYNC_UPDATE_TRAIN_TOKEN"
+  },
+  "dependencyBump": {
+    "enabled": false,
+    "job": "dependency-bump",
+    "packages": [],
+    "event": "async-dep-bump",
+    "tokenEnv": "GITHUB_TOKEN",
+    "packageManager": "auto",
+    "verify": [],
+    "success": "pull-request",
+    "failure": "pull-request",
+    "branchPrefix": "async/dependency-bump/",
+    "baseBranch": "main"
+  },
+  "bridge": {
+    "enabled": false,
+    "mode": "off",
+    "schedule": false,
+    "pullRequest": true,
+    "branchPrefix": "async/bridge/",
+    "allowedPaths": [],
+    "endpointVar": "ASYNC_PROJECT_URL",
+    "tokenEnv": "ASYNC_PROJECT_TOKEN",
+    "packageVersion": "latest",
+    "job": "async-bridge",
+    "actionsJob": {
+      "enabled": false,
+      "scheduled": false,
+      "manual": false
+    }
+  },
+  "pages": {
+    "enabled": true,
+    "target": "docs.site",
+    "job": "pages",
+    "build": {
+      "kind": "static",
+      "path": ".async/pages"
+    },
+    "triggers": {
+      "pullRequest": true,
+      "main": {
+        "branch": "main"
+      },
+      "manual": true
+    }
+  },
+  "manualDispatchJobs": [
+    "pages",
+    "publish",
+    "releaseDoctor",
+    "verify"
+  ],
+  "manualDispatchInputs": []
+}
